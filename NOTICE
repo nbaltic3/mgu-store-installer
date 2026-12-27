@@ -1,0 +1,33 @@
+MGU Installer — attribution and third-party notices
+====================================================
+
+This project (the "wrapper") is an independent PowerShell script. It does NOT
+contain, bundle or redistribute any BMW software, firmware, keys, certificates
+or coding data, and it does NOT bundle the upstream tools it uses. It downloads
+the official releases of the projects below at runtime and invokes them.
+
+Upstream projects (all credit for the actual functionality goes to them):
+
+  - MGU Store
+    https://github.com/robertnisipeanu/mgu-store
+    License: GPL-3.0-or-later
+
+  - iDrive 7/8 SSH root
+    https://github.com/cauliflowermossgrape/idrive7-8-ssh-root
+    License: The Unlicense (public domain)
+
+Each upstream project is governed by its own license; nothing here relicenses
+them. Review their LICENSE files and documentation before use.
+
+Trademarks
+----------
+"BMW", "iDrive" and "MGU" are trademarks of BMW AG. They are used in this
+project only descriptively, to identify the hardware this tool interoperates
+with. This project is independent and is NOT affiliated with, endorsed by, or
+sponsored by BMW AG.
+
+No warranty
+-----------
+This software is provided "as is", without warranty of any kind. Flashing a
+head unit can erase its coding, remove Digital Key pairings and, in the worst
+case, damage the module. Use on your own vehicle, at your own risk.
