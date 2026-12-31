@@ -121,16 +121,17 @@ function Test-Admin {
 }
 
 function Assert-OpenSsh {
-    try {
-        $v = (& ssh -V) 2>&1
-        Write-Ok "OpenSSH gefunden: $v"
-        return $true
-    } catch {
+    if (-not (Get-Command ssh -ErrorAction SilentlyContinue)) {
         Write-Err2 'OpenSSH-Client (ssh) nicht gefunden.'
         Write-Host '         Installieren: Einstellungen > Apps > Optionale Features >' -ForegroundColor Gray
         Write-Host '         "OpenSSH-Client" hinzufuegen. Danach PowerShell neu starten.' -ForegroundColor Gray
         return $false
     }
+    # Hinweis: ssh -V schreibt die Version nach stderr. Unter $ErrorActionPreference='Stop'
+    # wuerde (& ssh -V) 2>&1 das faelschlich als Fehler werfen -> cmd /c umgeht das sauber.
+    $v = (cmd /c "ssh -V 2>&1")
+    Write-Ok "OpenSSH gefunden: $v"
+    return $true
 }
 
 # ---------------------------------------------------------------------------
@@ -249,6 +250,9 @@ function Test-MguSsh($key, $ip) {
     if (-not (Test-Path $key)) { return $false }
     if (-not $ip) { return $false }
     Write-Step "Teste SSH: root@$ip ..."
+    # ssh schreibt Hinweise (z.B. 'Warning: Permanently added ...') nach stderr;
+    # unter $ErrorActionPreference='Stop' wuerde 2>&1 das als Fehler werfen -> hier lokal entschaerfen.
+    $ErrorActionPreference = 'Continue'
     $out = & ssh -i $key `
                  -o StrictHostKeyChecking=no `
                  -o UserKnownHostsFile=NUL `
@@ -438,7 +442,14 @@ if ($didFlash) {
     Write-Host ''
     Write-Host '  JETZT - falls noch nicht geschehen:' -ForegroundColor White
     Write-Host '   1. HU_MGU-Codierung aus deinem Backup wieder einspielen' -ForegroundColor Gray
-    Write-Host '      (E-Sys: NCD schreiben  /  BimmerCode: Restore).' -ForegroundColor Gray
+    Write-Host '      (E-Sys: siehe unten  /  BimmerCode: Restore).' -ForegroundColor Gray
+    Write-Host '      E-Sys, wenn die CAFD geloescht ist (CAFD_FFFFFFFF...):' -ForegroundColor Gray
+    Write-Host '       a) FA lesen -> "FA aktivieren" -> SVT_Soll berechnen.' -ForegroundColor Gray
+    Write-Host '       b) In SVT_Ist die SVT aus dem BACKUP laden.' -ForegroundColor Gray
+    Write-Host '       c) Backup-NCD muss in C:\Data\CAF liegen.' -ForegroundColor Gray
+    Write-Host '       d) CAFD der HU_MGU waehlen -> "Codieren" (NICHT "FDL codieren").' -ForegroundColor Gray
+    Write-Host '      Vorher NICHT "Codierdaten lesen" - das kann die Backup-NCD in' -ForegroundColor Yellow
+    Write-Host '      C:\Data\CAF ueberschreiben. Details: README.' -ForegroundColor Yellow
     Write-Host '   2. Head Unit danach NEU STARTEN (App-Manager muss laufen).' -ForegroundColor Gray
     Write-Host '   (Ist die Codierung noch intakt, einfach weiter.)' -ForegroundColor Gray
     Write-Host ''

@@ -27,9 +27,11 @@ schlimmsten Fall beschädigen (bricken).**
 - **Nur einmal pro Head Unit flashen.** Antwortet SSH später nicht mehr, im Tool
   **Enable** (Reparatur) nutzen — **nicht** neu flashen.
 
-> **Projektstatus:** Das Skript ist auf Syntax und Logik geprüft, aber **noch
-> nicht an einem echten Fahrzeug durchgelaufen**. Behandle es als experimentell
-> und prüfe, was es tut, bevor du es ausführst.
+> **Projektstatus:** An **einem echten Fahrzeug** (BMW G20, iDrive 7) wurden
+> SSH-Root aktiviert, die Codierung wiederhergestellt und der MGU Store
+> installiert. Dabei gefundene SSH-Fehler im Skript sind behoben; die korrigierte
+> Fassung ist noch **nicht in einem Durchgang am Fahrzeug getestet**. Behandle sie
+> als experimentell und prüfe, was sie tut, bevor du sie ausführst.
 
 > **Nicht mit BMW verbunden.** „BMW", „iDrive" und „MGU" sind Marken ihres
 > jeweiligen Inhabers und werden hier nur beschreibend verwendet, um zu sagen,
@@ -112,10 +114,40 @@ Private Schlüssel verlassen deinen Rechner nie. **Niemals in die
 Versionsverwaltung aufnehmen** (siehe `.gitignore`), und den `keys\<VIN>\`-Ordner
 zusätzlich extern sichern.
 
+## Codierung nach dem Flash mit E-Sys wiederherstellen
+
+Nach dem Flash kann die CAFD der HU_MGU gelöscht sein; E-Sys zeigt dann
+`CAFD_FFFFFFFF_255_255_255`. In diesem Zustand kann „FDL codieren" ausgegraut
+sein und „Codieren" mit `[C012]` abbrechen. „CAF zu SWE ermitteln" kann mit
+`[1283]` scheitern, wenn die Fahrzeugsoftware neuer ist als die PSdZData in E-Sys.
+
+Du brauchst aus der Zeit **vor** dem Flash die **SVT** (`.xml`) und die
+**NCD-Datei** der HU_MGU. Die Backup-Dateien müssen vom selben Fahrzeug stammen.
+
+> **Vor der Wiederherstellung nicht „Codierdaten lesen" drücken.** Das kann die
+> gute NCD in `C:\Data\CAF` überschreiben. Bewahre eine Kopie außerhalb dieses
+> Ordners auf.
+
+1. Stabile Stromversorgung sicherstellen und E-Sys mit dem Fahrzeug verbinden.
+2. **FA lesen**, Rechtsklick auf den FA → **FA aktivieren**.
+3. **SVT_Soll berechnen**. Das kann über 20 Minuten dauern.
+4. Bei **SVT_Ist** auf **Laden** gehen und die **SVT aus dem Backup** öffnen.
+   Die HU_MGU zeigt danach wieder die ursprüngliche CAFD-Nummer.
+5. Prüfen, dass die Backup-NCD in `C:\Data\CAF` liegt und Nummer und Version im
+   Dateinamen zur angezeigten CAFD passen.
+6. Den CAFD-Knoten der **HU_MGU** auswählen → **Codieren** (nicht „FDL codieren").
+7. Der Report sollte **0 Fehler** zeigen. Startet die Head Unit nicht von selbst
+   neu, starte sie manuell neu und fahre dann im Skript fort.
+
+Dieser Weg hat an einem BMW G20 mit iDrive 7 und E-Sys 3.30.1 funktioniert.
+Andere Fahrzeuge und Versionen können sich anders verhalten.
+
+SVT-, FA- und NCD-Dateien können deine VIN enthalten: nicht veröffentlichen.
+
 ## Schritt-für-Schritt-PDFs (Deutsch)
 
 - **[MGU-Checkliste.pdf](MGU-Checkliste.pdf)** — 1-Seiten-Ablaufcheckliste zum Ausdrucken
-- **[E-Sys-Backup-HU_MGU.pdf](E-Sys-Backup-HU_MGU.pdf)** — Codierung mit E-Sys sichern (Fallback vor dem Flash)
+- **[E-Sys-Backup-HU_MGU.pdf](E-Sys-Backup-HU_MGU.pdf)** — Codierung mit E-Sys sichern (Fallback vor dem Flash). Das Zurückspielen steht dort nur in Kurzform; ausführlich im [E-Sys-Weg oben](#codierung-nach-dem-flash-mit-e-sys-wiederherstellen).
 
 ## Fehlerbehebung
 
@@ -124,7 +156,7 @@ zusätzlich extern sichern.
 | `ssh` nicht gefunden | OpenSSH-Client installieren, PowerShell neu starten |
 | `Permission denied (publickey)` | Den vom SSH-Root-Tool erzeugten Schlüssel nutzen |
 | `UNPROTECTED PRIVATE KEY FILE` | Das Skript setzt die Rechte automatisch; sonst `icacls` prüfen |
-| Installer Exit-Code **2** | Codierung der Head Unit fehlt/Default → aus Backup wiederherstellen, Head Unit neu starten, erneut |
+| Installer Exit-Code **2** | Codierung der Head Unit fehlt/Default → aus Backup wiederherstellen ([E-Sys-Weg](#codierung-nach-dem-flash-mit-e-sys-wiederherstellen)), Head Unit neu starten, erneut |
 | SSH antwortet nicht mehr | Im SSH-Root-Tool **Enable** (Reparatur) — **nicht** neu flashen |
 
 Status der Store-Installation prüfen (ändert nichts):

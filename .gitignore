@@ -1,0 +1,26 @@
+# --- Never commit private keys or enrollment data ---
+keys/
+work/
+**/data/enrollments/
+*.pem
+*.ppk
+id_rsa
+id_rsa.*
+*_key
+*.key
+connect.txt
+metadata.json
+fingerprints.txt
+
+# --- Personal / local artifacts (keep out of the public repo) ---
+# BimmerCode backups and other local coding dumps (contain your VIN)
+*.dat
+# Note: the generic step-by-step PDFs in this folder are intentionally tracked;
+# never add a PDF that contains a real VIN or personal paths.
+
+# --- OS / editor noise ---
+Thumbs.db
+desktop.ini
+.DS_Store
+*.log
+*.tmp
